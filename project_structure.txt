@@ -1,0 +1,134 @@
+Folder PATH listing
+Volume serial number is 6428-5448
+C:.
+|   project_structure.txt
+|   
+\---lib
+    |   main.dart
+    |   
+    +---core
+    |   +---config
+    |   |       app_api_config.dart
+    |   |       
+    |   +---constants
+    |   |       app_constants.dart
+    |   |       
+    |   \---services
+    |           booking_store.dart
+    |           travel_api_service.dart
+    |           
+    +---features
+    |   +---auth
+    |   |   +---models
+    |   |   |       auth_models.dart
+    |   |   |       
+    |   |   +---screens
+    |   |   |       login_screen.dart
+    |   |   |       onboarding_screen.dart
+    |   |   |       otp_screen.dart
+    |   |   |       register_screen.dart
+    |   |   |       splash_screen.dart
+    |   |   |       welcome_screen.dart
+    |   |   |       
+    |   |   +---services
+    |   |   |       auth_scope.dart
+    |   |   |       
+    |   |   \---widgets
+    |   |           auth_text_field.dart
+    |   |           onboarding_page_widget.dart
+    |   |           
+    |   +---bus
+    |   |   +---models
+    |   |   +---screens
+    |   |   |       bus_booking_confirmation_screen.dart
+    |   |   |       bus_booking_draft.dart
+    |   |   |       bus_confirm_boarding_point_screen.dart
+    |   |   |       bus_confirm_dropping_point_screen.dart
+    |   |   |       bus_going_to_picker_screen.dart
+    |   |   |       bus_leaving_from_picker_screen.dart
+    |   |   |       bus_list_screen.dart
+    |   |   |       bus_login_or_guest_screen.dart
+    |   |   |       bus_passenger_details_screen.dart
+    |   |   |       bus_payment_options_screen.dart
+    |   |   |       bus_payment_screen.dart
+    |   |   |       bus_results_filter_state.dart
+    |   |   |       bus_review_booking_screen.dart
+    |   |   |       bus_search_screen.dart
+    |   |   |       bus_seat_selection_screen.dart
+    |   |   |       bus_traveller_details_screen.dart
+    |   |   |       
+    |   |   +---services
+    |   |   +---state
+    |   |   |       bus_phase3_flow_state.dart
+    |   |   |       bus_results_filter_screen.dart
+    |   |   |       
+    |   |   \---widgets
+    |   +---cab
+    |   |   +---models
+    |   |   +---screens
+    |   |   +---services
+    |   |   \---widgets
+    |   +---flight
+    |   |   +---models
+    |   |   |       flight_search_models.dart
+    |   |   |       
+    |   |   +---screens
+    |   |   |       flights_screen.dart
+    |   |   |       flight_addons_screen.dart
+    |   |   |       flight_addons_summary_screen.dart
+    |   |   |       flight_baggage_selection_screen.dart
+    |   |   |       flight_booking_confirmation_screen.dart
+    |   |   |       flight_details_screen.dart
+    |   |   |       flight_filter_screen.dart
+    |   |   |       flight_itinerary_screen.dart
+    |   |   |       flight_meal_selection_screen.dart
+    |   |   |       flight_my_bookings_screen.dart
+    |   |   |       Flight_passenger_details_screen.dart
+    |   |   |       flight_payment_screen.dart
+    |   |   |       flight_results_screen.dart
+    |   |   |       flight_review_screen.dart
+    |   |   |       flight_seat_selection_screen.dart
+    |   |   |       
+    |   |   +---services
+    |   |   +---state
+    |   |   \---widgets
+    |   +---holiday
+    |   |   +---models
+    |   |   +---screens
+    |   |   +---services
+    |   |   \---widgets
+    |   +---home
+    |   |   \---screens
+    |   |           home_screen.dart
+    |   |           my_bookings_screen.dart
+    |   |           profile_screen.dart
+    |   |           
+    |   +---hotel
+    |   |   +---models
+    |   |   +---screens
+    |   |   +---services
+    |   |   \---widgets
+    |   \---train
+    |       +---models
+    |       +---screens
+    |       +---services
+    |       +---state
+    |       \---widgets
+    +---navigation
+    |       app_router.dart
+    |       bottom_nav_items.dart
+    |       main_screen.dart
+    |       
+    \---shared
+        +---auth
+        +---constants
+        |       app_constants.dart
+        |       
+        +---theme
+        |       app_theme.dart
+        |       design_system.dart
+        |       
+        \---widgets
+                common_payment_method_screen.dart
+                common_payment_processing_screen.dart
+                

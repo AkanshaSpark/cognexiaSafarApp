@@ -1,0 +1,8 @@
+NOTE: This is a placeholder file.
+To use actual Roboto fonts, download the TTF files from:
+https://fonts.google.com/specimen/Roboto
+
+Steps:
+1. Download Roboto-Regular.ttf and Roboto-Bold.ttf from Google Fonts
+2. Replace this placeholder file with the actual font file
+3. Keep the filenames as specified in pubspec.yaml

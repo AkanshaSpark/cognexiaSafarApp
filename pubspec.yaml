@@ -1,0 +1,55 @@
+name: cognexiai_safar
+description: Cognexia AI Safar travel booking app.
+publish_to: 'none'
+
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  pdf: ^3.11.1
+  printing: ^5.12.0
+  http: ^1.2.2
+  intl: ^0.20.2
+  path_provider: ^2.1.5
+  razorpay_flutter: ^1.4.5
+  shared_preferences: ^2.3.2
+  url_launcher: ^6.2.5
+  share_plus: ^10.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+
+flutter:
+  uses-material-design: true
+
+  fonts:
+    - family: RobotoCab
+      fonts:
+        - asset: assets/cab/fonts/Roboto-Regular.ttf
+        - asset: assets/cab/fonts/Roboto-Bold.ttf
+          weight: 700
+
+  assets:
+    - assets/images/welcome_screen.jpg
+    - assets/images/home_screen_highlight.png
+    - assets/images/pg.jpg
+    - assets/images/home.jpg
+    - assets/images/hotel.jpg
+    - assets/images/bus.jpg
+    - assets/images/train.jpg
+    - assets/images/flight.jpg
+    - assets/train/images/
+    - assets/cab/images/cabimage/
+    - assets/cab/images/offers/
+    - assets/holiday/images/holidayimage/
+    - assets/holiday/images/offers/
+    - assets/hotel/images/
+    - assets/images/holiday.png
+    - assets/images/cab.jpg

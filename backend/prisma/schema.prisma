@@ -1,0 +1,401 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String    @id @default(cuid())
+  name             String
+  email            String    @unique
+  mobile           String?   @unique
+  password         String
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+  resetToken       String?
+  resetTokenExpiry DateTime?
+
+  bookings         Booking[]
+  otpLogs          OtpLog[]
+  loginActivities  LoginActivity[]
+  logoutActivities LogoutActivity[]
+  wishlistItems    WishlistItem[]
+
+  @@index([resetToken])
+}
+
+model LogoutActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  channel   String
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("logout_activities")
+}
+
+model WishlistItem {
+  id        String   @id @default(cuid())
+  userId    String
+  domain    String
+  itemId    String
+  title     String
+  subtitle  String?
+  price     Float?
+  imageUrl  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([userId, domain, itemId])
+  @@index([userId, domain])
+  @@map("wishlist_items")
+}
+
+model Flight {
+  id             String   @id @default(cuid())
+  airline        String
+  flightNumber   String   @unique
+  fromAirport    String
+  toAirport      String
+  departureTime  DateTime
+  arrivalTime    DateTime
+  cabinClass     String
+  price          Float
+  seatsAvailable Int      @default(0)
+  status         String   @default("available")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([fromAirport, toAirport, departureTime])
+}
+
+model Train {
+  id                 String   @id @default(cuid())
+  trainName          String
+  trainNumber        String   @unique
+  boardingStation    String
+  destinationStation String
+  journeyDate        DateTime
+  travelClass        String
+  price              Float
+  seatsAvailable     Int      @default(0)
+  status             String   @default("available")
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([boardingStation, destinationStation, journeyDate])
+}
+
+model Bus {
+  id             String   @id @default(cuid())
+  travelName     String
+  busName        String
+  busType        String
+  fromCity       String
+  toCity         String
+  departureTime  DateTime
+  arrivalTime    DateTime
+  boardingPoint  String?
+  droppingPoint  String?
+  price          Float
+  seatsAvailable Int      @default(0)
+  status         String   @default("available")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([fromCity, toCity, departureTime])
+}
+
+model Cab {
+  id            String   @id @default(cuid())
+  serviceType   String
+  cabType       String
+  pickupCity    String
+  dropCity      String?
+  driverName    String?
+  vehicleNumber String?  @unique
+  price         Float
+  seats         Int      @default(4)
+  status        String   @default("available")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([pickupCity, dropCity, serviceType])
+}
+
+model Hotel {
+  id             String   @id @default(cuid())
+  hotelName      String
+  city           String
+  locality       String
+  roomType       String
+  starRating     Int
+  pricePerNight  Float
+  roomsAvailable Int      @default(0)
+  amenities      String[]
+  status         String   @default("available")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([city, locality, pricePerNight])
+}
+
+model Holiday {
+  id                String   @id @default(cuid())
+  packageName       String
+  destination       String
+  durationDays      Int
+  price             Float
+  travellerCapacity Int      @default(0)
+  hotelIncluded     Boolean  @default(true)
+  transportIncluded Boolean  @default(true)
+  status            String   @default("available")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([destination, price])
+}
+
+model LoginActivity {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  channel   String
+  ipAddress String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId, createdAt])
+  @@map("login_activities")
+}
+
+model OtpLog {
+  id         String    @id @default(cuid())
+  identifier String
+  channel    String
+  otpCode    String
+  expiresAt  DateTime
+  isVerified Boolean   @default(false)
+  attempts   Int       @default(0)
+  createdAt  DateTime  @default(now())
+  verifiedAt DateTime?
+  userId     String?
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([identifier, createdAt])
+  @@index([identifier, isVerified, expiresAt])
+  @@map("otp_logs")
+}
+
+model Booking {
+  id          String    @id @default(cuid())
+  userId      String
+  tripType    String
+  amount      Float
+  status      String    @default("pending_payment")
+  fromCity    String?
+  toCity      String?
+  journeyDate String?
+  details     Json?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  payments       Payment[]
+  busBooking     BusBooking?
+  flightBooking  FlightBooking?
+  trainBooking   TrainBooking?
+  hotelBooking   HotelBooking?
+  cabBooking     CabBooking?
+  holidayBooking HolidayBooking?
+  pgBooking      PgBooking?
+
+  @@index([userId, status])
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  bookingId  String
+  amount     Float
+  currency   String   @default("INR")
+  status     String   @default("created")
+  provider   String?
+  providerId String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([bookingId, status])
+}
+
+model BusBooking {
+  id                String   @id @default(cuid())
+  bookingId         String   @unique
+  searchTokenId     String?
+  resultIndex       String?
+  supplierBookingId String?
+  busName           String?
+  busType           String?
+  travelName        String?
+  fromCity          String?
+  toCity            String?
+  departureTime     String?
+  arrivalTime       String?
+  journeyDate       String?
+  boardingPoint     String?
+  droppingPoint     String?
+  seatNumbers       String[]
+  passengerCount    Int      @default(1)
+  rawDetails        Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([journeyDate, fromCity, toCity])
+  @@index([supplierBookingId])
+  @@index([searchTokenId, resultIndex])
+}
+
+model FlightBooking {
+  id             String   @id @default(cuid())
+  bookingId      String   @unique
+  airline        String
+  flightNumber   String
+  cabinClass     String
+  tripType       String
+  fromAirport    String
+  toAirport      String
+  departureTime  DateTime
+  arrivalTime    DateTime
+  passengerCount Int      @default(1)
+  pnr            String?  @unique
+  travellerNames String[]
+  rawDetails     Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([fromAirport, toAirport, departureTime])
+  @@index([pnr])
+}
+
+model TrainBooking {
+  id                 String   @id @default(cuid())
+  bookingId          String   @unique
+  trainName          String
+  trainNumber        String
+  pnr                String?  @unique
+  travelClass        String
+  boardingStation    String
+  destinationStation String
+  journeyDate        DateTime
+  passengerCount     Int      @default(1)
+  travellerNames     String[]
+  rawDetails         Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([journeyDate, boardingStation, destinationStation])
+  @@index([pnr])
+}
+
+model HotelBooking {
+  id              String   @id @default(cuid())
+  bookingId       String   @unique
+  hotelName       String
+  city            String
+  roomType        String
+  checkIn         DateTime
+  checkOut        DateTime
+  rooms           Int      @default(1)
+  guestCount      Int      @default(1)
+  guestName       String
+  guestEmail      String?
+  guestPhone      String?
+  specialRequests String?
+  rawDetails      Json?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([city, checkIn, checkOut])
+}
+
+model CabBooking {
+  id             String   @id @default(cuid())
+  bookingId      String   @unique
+  serviceType    String
+  cabType        String
+  pickupLocation String
+  dropLocation   String?
+  pickupTime     DateTime
+  driverName     String?
+  vehicleNumber  String?
+  passengerCount Int      @default(1)
+  rawDetails     Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([pickupTime, pickupLocation])
+}
+
+model HolidayBooking {
+  id                String   @id @default(cuid())
+  bookingId         String   @unique
+  packageName       String
+  destination       String
+  startDate         DateTime
+  endDate           DateTime
+  travellerCount    Int      @default(1)
+  hotelIncluded     Boolean  @default(true)
+  transportIncluded Boolean  @default(true)
+  rawDetails        Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([destination, startDate])
+}
+
+model PgBooking {
+  id             String   @id @default(cuid())
+  bookingId      String   @unique
+  propertyName   String
+  city           String
+  locality       String
+  roomType       String
+  moveInDate     DateTime
+  durationMonths Int      @default(1)
+  tenantName     String
+  tenantPhone    String?
+  rawDetails     Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  booking Booking @relation(fields: [bookingId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([city, locality, moveInDate])
+}
