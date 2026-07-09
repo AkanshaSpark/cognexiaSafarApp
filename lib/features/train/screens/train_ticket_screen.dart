@@ -1,16 +1,11 @@
-import 'dart:io';
-
-// ignore: avoid_web_libraries_in_flutter
-import 'dart:html' as html;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
 import 'package:cognexiai_safar/features/train/models/train_booking_model.dart';
 import 'package:cognexiai_safar/features/train/screens/train_booking_history_screen.dart';
 import 'package:cognexiai_safar/features/train/services/train_pdf_ticket_service.dart';
+import 'package:cognexiai_safar/features/train/services/train_ticket_pdf_platform.dart';
 
 // ── Colour tokens ──────────────────────────────────────────────────────────
 const _kOrange = Color(0xFFFF8C42);
@@ -62,37 +57,15 @@ class _TrainTicketScreenState extends State<TrainTicketScreen>
     return doc.save();
   }
 
-  void _webDownloadAndOpen(Uint8List bytes, {bool openInTab = false}) {
-    final blob = html.Blob([bytes], 'application/pdf');
-    final url = html.Url.createObjectUrlFromBlob(blob);
-    if (openInTab) {
-      html.window.open(url, '_blank');
-    } else {
-      final anchor = html.AnchorElement(href: url)
-        ..setAttribute('download', 'Ticket_${b.pnr}.pdf')
-        ..click();
-    }
-    html.Url.revokeObjectUrl(url);
-  }
-
-  Future<String> _savePdfToTemp(Uint8List bytes) async {
-    final dir = await getTemporaryDirectory();
-    final file = File('${dir.path}/Ticket_${b.pnr}.pdf');
-    await file.writeAsBytes(bytes);
-    return file.path;
-  }
+  String get _ticketFileName => 'Ticket_${b.pnr}.pdf';
 
   Future<void> _viewTicket() async {
     setState(() => _isGeneratingPdf = true);
     try {
       final bytes = await _generatePdfBytes();
       if (!mounted) return;
-      if (kIsWeb) {
-        _webDownloadAndOpen(bytes, openInTab: true);
-      } else {
-        final path = await _savePdfToTemp(bytes);
-        if (mounted) _showSnack('Ticket saved to: $path');
-      }
+      final path = await TrainTicketPdfPlatform.open(bytes, _ticketFileName);
+      if (mounted && !kIsWeb) _showSnack('Ticket opened from: $path');
     } catch (e) {
       if (mounted) _showSnack('Could not open ticket: $e', isError: true);
     } finally {
@@ -105,12 +78,10 @@ class _TrainTicketScreenState extends State<TrainTicketScreen>
     try {
       final bytes = await _generatePdfBytes();
       if (!mounted) return;
-      if (kIsWeb) {
-        _webDownloadAndOpen(bytes, openInTab: false);
-        if (mounted) _showSnack('Ticket downloaded!');
-      } else {
-        final path = await _savePdfToTemp(bytes);
-        if (mounted) _showSnack('Ticket saved to: $path');
+      final path =
+          await TrainTicketPdfPlatform.download(bytes, _ticketFileName);
+      if (mounted) {
+        _showSnack(kIsWeb ? 'Ticket downloaded!' : 'Ticket saved to: $path');
       }
     } catch (e) {
       if (mounted) _showSnack('Download failed: $e', isError: true);
@@ -129,20 +100,20 @@ class _TrainTicketScreenState extends State<TrainTicketScreen>
           await Share.shareXFiles(
             [
               XFile.fromData(bytes,
-                  mimeType: 'application/pdf', name: 'Ticket_${b.pnr}.pdf')
+                  mimeType: 'application/pdf', name: _ticketFileName)
             ],
             subject: 'Train Ticket - PNR ${b.pnr}',
             text: 'Here is your train ticket for ${b.train.name}.',
           );
         } catch (_) {
-          _webDownloadAndOpen(bytes, openInTab: false);
+          await TrainTicketPdfPlatform.download(bytes, _ticketFileName);
           if (mounted) {
             _showSnack(
                 'Ticket downloaded (share not supported on this browser)');
           }
         }
       } else {
-        final path = await _savePdfToTemp(bytes);
+        final path = await TrainTicketPdfPlatform.save(bytes, _ticketFileName);
         await Share.shareXFiles(
           [XFile(path, mimeType: 'application/pdf')],
           subject: 'Train Ticket - PNR ${b.pnr}',
